@@ -1,0 +1,65 @@
+name: Export APK
+
+# 用途：把某次 CI 构建的 arm64-v8a 产物导出成 Release asset。
+# 原因：Actions artifact 的下载接口必须带 API token，Release asset 是公开可取的。
+# 触发：推送到 export-arm64 分支，或在 Actions 页面手动 Run workflow。
+
+on:
+  push:
+    branches:
+      - export-arm64
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: '要导出的构建 run id'
+        required: true
+        default: '43572769817'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve run id
+        id: rid
+        run: |
+          if [ -n "${{ inputs.run_id }}" ]; then
+            echo "id=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "id=43572769817" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download arm64 artifact from that run
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ steps.rid.outputs.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: Release-arm64-v8a
+          path: artifacts
+
+      - name: Show what we got
+        run: |
+          set -euo pipefail
+          find artifacts -type f -printf '%p  %s bytes\n'
+
+      - name: Publish as release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ steps.rid.outputs.id }}
+        run: |
+          set -euo pipefail
+          APK="$(find artifacts -name '*.apk' | head -n1)"
+          test -n "$APK"
+          echo "APK=$APK"
+          TAG="build-${RUN_ID}"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "arm64 build ${RUN_ID}" \
+              --notes "arm64-v8a APK exported from Actions run ${RUN_ID}."
+          fi
+          gh release upload "$TAG" "$APK" --clobber --repo "$GITHUB_REPOSITORY"
+          echo "--- assets ---"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
