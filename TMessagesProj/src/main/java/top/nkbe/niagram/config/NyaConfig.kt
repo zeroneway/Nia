@@ -623,6 +623,14 @@ object NyaConfig {
             ConfigItem.configTypeInt,
             0
         )
+    // 视频默认播放速度，存 speed * 100（100 = 1.0x）。由 PhotoViewer 在
+    // 该视频没有单独记忆过速度时作为兜底值使用。
+    val defaultVideoPlaybackSpeed =
+        addConfig(
+            "DefaultVideoPlaybackSpeed",
+            ConfigItem.configTypeInt,
+            100
+        )
     val preferOriginalQuality =
         addConfig(
             "PreferOriginalQuality",

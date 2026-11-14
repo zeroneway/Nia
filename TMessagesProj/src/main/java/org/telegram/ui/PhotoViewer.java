@@ -9233,6 +9233,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         return currentVideoSpeed;
     }
 
+    /**
+     * 全局默认播放速度（Niagram 自定义设置 DefaultVideoPlaybackSpeed）。
+     * 配置里存的是 speed * 100 的整数，例如 150 表示 1.5x。
+     */
+    private static float getDefaultVideoPlaybackSpeed() {
+        try {
+            return NyaConfig.INSTANCE.getDefaultVideoPlaybackSpeed().Int() / 100f;
+        } catch (Exception e) {
+            FileLog.e(e);
+            return 1.0f;
+        }
+    }
+
     private void captureCurrentFrame() {
         if (captureFrameAtTime == -1 || videoTextureView == null) {
             return;
@@ -14645,9 +14658,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         if (messageObject != null) {
             SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("playback_speed", Activity.MODE_PRIVATE);
-            currentVideoSpeed = preferences.getFloat("speed" + messageObject.getDialogId() + "_" + messageObject.getId(), 1.0f);
+            currentVideoSpeed = preferences.getFloat("speed" + messageObject.getDialogId() + "_" + messageObject.getId(), getDefaultVideoPlaybackSpeed());
         } else {
-            currentVideoSpeed = 1.0f;
+            currentVideoSpeed = getDefaultVideoPlaybackSpeed();
 
             menuItem.hideSubItem(gallery_menu_send_forward);
             menuItem.hideSubItem(gallery_menu_send_noquote);
@@ -24039,7 +24052,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             currentVideoSpeed = speed;
             if (currentMessageObject != null) {
                 SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("playback_speed", Activity.MODE_PRIVATE);
-                if (Math.abs(currentVideoSpeed - 1.0f) < 0.001f) {
+                // 只有当速度和全局默认值不同时才需要单独记住这一个视频，
+                // 否则删掉记录、让它继续跟随默认值即可。注意不能写死 1.0f：
+                // 默认值是 1.5x 时用户手动调成 1x，也必须存下来。
+                if (Math.abs(currentVideoSpeed - getDefaultVideoPlaybackSpeed()) < 0.001f) {
                     preferences.edit().remove("speed" + currentMessageObject.getDialogId() + "_" + currentMessageObject.getId()).commit();
                 } else {
                     preferences.edit().putFloat("speed" + currentMessageObject.getDialogId() + "_" + currentMessageObject.getId(), currentVideoSpeed).commit();

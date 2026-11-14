@@ -230,6 +230,17 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
             getString(R.string.DefaultHlsVideoQualityMedium),
             getString(R.string.DefaultHlsVideoQualityLow),
     }, null));
+    private final AbstractConfigCell defaultVideoPlaybackSpeedRow = cellGroup.appendCell(new ConfigCellSelectBox("DefaultVideoPlaybackSpeed", NyaConfig.INSTANCE.getDefaultVideoPlaybackSpeed(), new String[]{
+            "0.5x",
+            "0.75x",
+            "1x",
+            "1.25x",
+            "1.5x",
+            "1.75x",
+            "2x",
+            "2.5x",
+            "3x",
+    }, new int[]{50, 75, 100, 125, 150, 175, 200, 250, 300}, null));
     private final AbstractConfigCell showSmallGifRow = cellGroup.appendCell(new ConfigCellTextCheck(NyaConfig.INSTANCE.getShowSmallGIF()));
     private final AbstractConfigCell alwaysSendVideosInHDRow = cellGroup.appendCell(new ConfigCellTextCheck(NyaConfig.INSTANCE.getAlwaysSendVideosInHD()));
     private final AbstractConfigCell takeGIFasVideoRow = cellGroup.appendCell(new ConfigCellTextCheck(NyaConfig.takeGIFasVideo));
