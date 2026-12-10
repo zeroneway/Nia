@@ -354,10 +354,12 @@ public class NekoGeneralSettingsActivity extends BaseNekoXSettingsActivity {
             "AutoCheckUpdateSwitch",
             NyaConfig.INSTANCE.getAutoUpdateChannel(),
             new String[]{
+                    getString(R.string.AutoCheckUpdateOFF),
                     getString(R.string.AutoCheckUpdateRelease),
                     getString(R.string.AutoCheckUpdateBeta)
             },
             new int[]{
+                    UpdateHelper.UPDATE_OFF,
                     UpdateHelper.UPDATE_CHANNEL_RELEASE,
                     UpdateHelper.UPDATE_CHANNEL_BETA
             },
@@ -367,10 +369,7 @@ public class NekoGeneralSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell dividerUpdates = cellGroup.appendCell(new ConfigCellDivider());
 
     public NekoGeneralSettingsActivity() {
-        int currentUpdateChannel = NyaConfig.INSTANCE.getAutoUpdateChannel().Int();
-        if (currentUpdateChannel != UpdateHelper.UPDATE_CHANNEL_RELEASE && currentUpdateChannel != UpdateHelper.UPDATE_CHANNEL_BETA) {
-            NyaConfig.INSTANCE.getAutoUpdateChannel().setConfigInt(UpdateHelper.UPDATE_CHANNEL_RELEASE);
-        }
+        // Nia fork：不再把「关闭自动检查更新」强行改回 RELEASE，否则这个开关形同虚设。
         if (!NyaConfig.INSTANCE.getCenterActionBarTitle().Bool()) {
             NyaConfig.INSTANCE.getCenterActionBarTitleType().setConfigInt(0);
         }

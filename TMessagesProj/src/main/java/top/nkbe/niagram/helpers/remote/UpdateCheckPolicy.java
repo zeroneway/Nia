@@ -10,6 +10,11 @@ public final class UpdateCheckPolicy {
     }
 
     public static int normalizeChannel(int rawChannel) {
+        // Nia fork：保留「关闭」状态。上游会把 0 归一到 RELEASE，导致用户关掉
+        // 自动检查后，下次启动又在 NyaConfig 里被改回 RELEASE，等于关不掉。
+        if (rawChannel == UPDATE_OFF) {
+            return UPDATE_OFF;
+        }
         return rawChannel == UPDATE_CHANNEL_BETA ? UPDATE_CHANNEL_BETA : UPDATE_CHANNEL_RELEASE;
     }
 

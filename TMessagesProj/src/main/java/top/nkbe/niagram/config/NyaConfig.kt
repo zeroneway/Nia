@@ -1584,17 +1584,21 @@ object NyaConfig {
             ConfigItem.configTypeBool,
             true
         )
+    // Nia fork：默认关闭自动检查更新。
+    // 上游的更新源是 HSSkyBoy/Niagram 的 Release，对本站的 fork 来说提示的
+    // 是别人的包，装上会把本站的构建覆盖掉，所以默认不检查、不弹提示。
+    // 需要时可在「设置 → 通用 → 应用更新」或「关于」里重新打开。
     val autoUpdateChannel =
         addConfig(
             "AutoUpdateChannel",
             ConfigItem.configTypeInt,
-            1 // 0: off; 1: release; 2: beta
+            0 // 0: off; 1: release; 2: beta
         )
     val checkUpdateOnLaunch =
         addConfig(
             "CheckUpdateOnLaunch",
             ConfigItem.configTypeBool,
-            true
+            false
         )
     val premiumItemEmojiStatus =
         addConfig(
