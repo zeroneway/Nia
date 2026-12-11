@@ -37,7 +37,7 @@ idea {
 def buildTimestamp = System.getenv('BUILD_TIMESTAMP') ?: '0'
 def commitId = System.getenv('COMMIT_ID')
 def verName = "${APP_VERSION_NAME}${commitId?.take(7) ? "-${commitId.take(7)}" : ''}"
-def verCode = 1324
+def verCode = 1325
 
 def officialVer = APP_VERSION_NAME
 def officialCode = APP_VERSION_CODE
@@ -146,20 +146,24 @@ android {
         versionCode verCode
 
         // obtain your own keys at https://core.telegram.org/api/obtaining_api_id
+        // Nia fork：上游 13.4.4 删掉了兜底凭据，取不到就退化成 0/空串，构建出来的
+        // 包连接时报 API_ID_INVALID。这里恢复 13.2.1 时期使用的默认值，保证自建
+        // CI 出的包开箱可用；仍可用 TELEGRAM_APP_ID/TELEGRAM_APP_HASH 或
+        // local.properties 覆盖。
         def appId = (
             properties?.getProperty('TELEGRAM_APP_ID')
             ?: properties?.getProperty('APP_ID')
             ?: System.getenv('TELEGRAM_APP_ID')
             ?: System.getenv('APP_ID')
-            ?: '0'
-        ).trim() ?: '0'
+            ?: '24690244'
+        ).trim() ?: '24690244'
         def appHash = (
             properties?.getProperty('TELEGRAM_APP_HASH')
             ?: properties?.getProperty('APP_HASH')
             ?: System.getenv('TELEGRAM_APP_HASH')
             ?: System.getenv('APP_HASH')
-            ?: ''
-        ).trim()
+            ?: '4dd5591360de775be460f2ebecb3bf1c'
+        ).trim() ?: '4dd5591360de775be460f2ebecb3bf1c'
 
         buildConfigField 'String', 'BUILD_VERSION_STRING', '"' + verName + '"'
         buildConfigField 'String', 'OFFICIAL_VERSION', '"' + officialVer + '"'
